@@ -86,7 +86,7 @@ def load_all_tasks():
 
 def check_dependencies():
     missing = []
-    for cmd in ["yt-dlp", "ffmpeg", "ffprobe"]:
+    for cmd in ["yt-dlp", "ffmpeg", "ffprobe", "deno"]:
         if not shutil.which(cmd):
             missing.append(cmd)
     # 檢查至少有一種 whisper 可用

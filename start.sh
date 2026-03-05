@@ -3,6 +3,7 @@
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 VENV_DIR="$SCRIPT_DIR/.venv"
+OS="$(uname -s)"
 
 echo "========================================"
 echo "  YouTube 截圖 + MP3 + 逐字稿工具"
@@ -24,20 +25,38 @@ fi
 
 echo "🐍 使用 Python：$PYTHON ($($PYTHON --version))"
 
-# 檢查 ffmpeg
-if ! command -v ffmpeg &> /dev/null; then
-    echo "❌ 找不到 ffmpeg"
-    echo "   macOS:   brew install ffmpeg"
-    echo "   Ubuntu:  sudo apt install ffmpeg"
-    echo "   Windows: choco install ffmpeg"
+# 檢查 Homebrew（macOS 需要）
+if [ "$OS" = "Darwin" ] && ! command -v brew &> /dev/null; then
+    echo "❌ 找不到 Homebrew（macOS 必要工具）"
+    echo "請先安裝 Homebrew："
+    echo '/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"'
+    echo ""
+    echo "安裝後請執行："
+    echo "brew install ffmpeg deno"
+    exit 1
+fi
+
+# 檢查 ffmpeg / ffprobe
+if ! command -v ffmpeg &> /dev/null || ! command -v ffprobe &> /dev/null; then
+    echo "❌ 找不到 ffmpeg / ffprobe"
+    if [ "$OS" = "Darwin" ]; then
+        echo "macOS 安裝指令：brew install ffmpeg"
+    else
+        echo "Linux 安裝指令（Ubuntu/Debian）：sudo apt install ffmpeg"
+    fi
     exit 1
 fi
 
 # 檢查 deno（yt-dlp 需要它來解 YouTube JS 挑戰）
 if ! command -v deno &> /dev/null; then
-    echo ""
-    echo "📦 安裝 deno（yt-dlp 需要的 JS runtime）..."
-    brew install deno 2>/dev/null || curl -fsSL https://deno.land/install.sh | sh
+    echo "❌ 找不到 deno（yt-dlp 需要的 JS runtime）"
+    if [ "$OS" = "Darwin" ]; then
+        echo "macOS 安裝指令：brew install deno"
+    else
+        echo "Linux 安裝指令：curl -fsSL https://deno.land/install.sh | sh"
+        echo "若安裝後仍找不到 deno，請加入 PATH：export PATH=\"\$HOME/.deno/bin:\$PATH\""
+    fi
+    exit 1
 fi
 
 # 建立 virtual environment（只需要第一次）
@@ -62,6 +81,10 @@ pip install --upgrade yt-dlp -q
 # 設定 Whisper 模型大小（可選：tiny, base, small, medium, large）
 # 預設 medium，中文辨識效果較好
 export WHISPER_MODEL=${WHISPER_MODEL:-medium}
+
+if [ -z "$OPENAI_API_KEY" ]; then
+    echo "ℹ️ 未設定 OPENAI_API_KEY：OpenAI API 轉錄與文章生成功能會停用"
+fi
 
 echo ""
 echo "🚀 啟動伺服器..."

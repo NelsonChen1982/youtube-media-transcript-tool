@@ -302,6 +302,9 @@
                 }
                 // 更新引擎可用性
                 const engineSelect = document.getElementById('engineSelect');
+                const retranscribeEngineSelect = document.getElementById('retranscribeEngine');
+                const openaiOption = engineSelect.querySelector('[value="openai-api"]');
+                const retranscribeOpenaiOption = retranscribeEngineSelect.querySelector('[value="openai-api"]');
                 const info = [];
                 if (data.engines['faster-whisper']) info.push(`本地模型：${data.model}`);
                 if (data.engines['openai-api']) info.push('OpenAI API：已設定 key');
@@ -309,8 +312,12 @@
                 document.getElementById('engineInfo').textContent = info.join(' ｜ ');
 
                 if (!data.engines['openai-api']) {
-                    engineSelect.querySelector('[value="openai-api"]').disabled = true;
-                    engineSelect.querySelector('[value="openai-api"]').textContent += '（未設定 API key）';
+                    openaiOption.disabled = true;
+                    openaiOption.hidden = true;
+                    retranscribeOpenaiOption.disabled = true;
+                    retranscribeOpenaiOption.hidden = true;
+                    engineSelect.value = 'faster-whisper';
+                    retranscribeEngineSelect.value = 'faster-whisper';
                 }
             } catch(e) {}
 
